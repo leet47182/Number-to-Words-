@@ -61,16 +61,22 @@
 
     <h2>Number to Words</h2>
 
-    <label for="numInput">Enter Number:</label>
-    <input
-      type="number"
-      id="numInput"
-      min="0"
-      max="999999999"
-      step="1"
-      placeholder="e.g. 100"
-      oninput="convertNumberToWords()"
-    >
+    
+<textarea
+  id="wordsOutput"
+  placeholder="One hundred"
+  readonly
+  rows="5"
+  style="
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  "
+></textarea>
+
 
     <label for="wordsOutput">In Words:</label>
     <input
