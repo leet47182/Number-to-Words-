@@ -1,162 +1,189 @@
 
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Number to Words Converter</title>
 
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <meta name="theme-color" content="#2563eb">
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      padding: 30px;
-      background-color: #f4f4f9;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 20px;
     }
 
     .container {
-      max-width: 450px;
-      margin: 0 auto;
-      background: #ffffff;
+      max-width: 500px;
+      margin: 35px auto;
+      background: white;
       padding: 25px;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2563eb;
+      margin-bottom: 25px;
     }
 
     label {
       display: block;
-      margin-top: 15px;
+      margin-top: 18px;
+      margin-bottom: 8px;
       font-weight: bold;
+      color: #333;
     }
 
-    input {
+    input, textarea {
       width: 100%;
-      padding: 10px;
-      margin-top: 5px;
-      box-sizing: border-box;
+      padding: 14px;
+      font-size: 17px;
       border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 16px;
+      border-radius: 8px;
+      outline: none;
     }
 
-    input[readonly] {
-      background-color: #e9ecef;
+    input:focus, textarea:focus {
+      border-color: #2563eb;
+    }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      background: #eef4ff;
+      color: #222;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
 
     .credit {
       text-align: center;
       margin-top: 25px;
-      color: #555;
-      font-size: 14px;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .error {
+      color: #dc2626;
     }
   </style>
 </head>
-<link rel="manifest" href="manifest.json">
+
 <body>
 
   <div class="container">
 
     <h2>Number to Words</h2>
-<label for="numInput">Enter Number:</label>
-<input
-    type="number"
-    id="numInput"
-    placeholder="Enter a number"
-    min="0"
-    max="999999999"
-    oninput="convertNumberToWords()"
->
-    
-<textarea
-  id="wordsOutput"
-  placeholder="One hundred"
-  readonly
-  rows="5"
-  style="
-    width: 100%;
-    min-height: 200px;
-    resize: vertical;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  "
-></textarea>
 
+    <label for="numInput">Enter Number:</label>
+
+    <input
+      type="number"
+      id="numInput"
+      placeholder="Enter a number"
+      min="0"
+      max="999999999"
+      step="1"
+    >
 
     <label for="wordsOutput">In Words:</label>
-    
+
+    <textarea
+      id="wordsOutput"
+      placeholder="Your number in words will appear here..."
+      readonly
+    ></textarea>
 
     <p class="credit">
       Developed by Trevor Nelson<br>
-      Version 1.0 &copy; 2026
+      Version 1.1 &copy; 2026
     </p>
 
   </div>
 
   <script>
 
+    const units = [
+      "", "One", "Two", "Three", "Four",
+      "Five", "Six", "Seven", "Eight", "Nine"
+    ];
+
+    const teens = [
+      "Ten", "Eleven", "Twelve", "Thirteen",
+      "Fourteen", "Fifteen", "Sixteen",
+      "Seventeen", "Eighteen", "Nineteen"
+    ];
+
+    const tens = [
+      "", "", "Twenty", "Thirty", "Forty",
+      "Fifty", "Sixty", "Seventy", "Eighty",
+      "Ninety"
+    ];
+
+    function convertGroup(n) {
+
+      let words = [];
+
+      if (n >= 100) {
+        words.push(units[Math.floor(n / 100)] + " Hundred");
+        n %= 100;
+      }
+
+      if (n >= 10 && n <= 19) {
+        words.push(teens[n - 10]);
+      } else {
+
+        if (n >= 20) {
+          words.push(tens[Math.floor(n / 10)]);
+          n %= 10;
+        }
+
+        if (n > 0) {
+          words.push(units[n]);
+        }
+      }
+
+      return words.join(" ");
+    }
+
     function numberToWords(num) {
 
-      if (num === 0) return "Zero";
-
-      const units = [
-        "", "One", "Two", "Three", "Four",
-        "Five", "Six", "Seven", "Eight", "Nine"
-      ];
-
-      const teens = [
-        "Ten", "Eleven", "Twelve", "Thirteen",
-        "Fourteen", "Fifteen", "Sixteen",
-        "Seventeen", "Eighteen", "Nineteen"
-      ];
-
-      const tens = [
-        "", "", "Twenty", "Thirty", "Forty",
-        "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
-      ];
-
-      function convertGroup(n) {
-
-        let words = [];
-
-        if (n >= 100) {
-          words.push(units[Math.floor(n / 100)] + " Hundred");
-          n %= 100;
-        }
-
-        if (n >= 10 && n < 20) {
-          words.push(teens[n - 10]);
-        } else {
-
-          if (n >= 20) {
-            words.push(tens[Math.floor(n / 10)]);
-            n %= 10;
-          }
-
-          if (n > 0) {
-            words.push(units[n]);
-          }
-        }
-
-        return words.join(" ");
+      if (num === 0) {
+        return "Zero";
       }
 
       let result = [];
 
       if (num >= 1000000) {
         result.push(
-          convertGroup(Math.floor(num / 1000000)) + " Million"
+          convertGroup(Math.floor(num / 1000000)) +
+          " Million"
         );
+
         num %= 1000000;
       }
 
       if (num >= 1000) {
         result.push(
-          convertGroup(Math.floor(num / 1000)) + " Thousand"
+          convertGroup(Math.floor(num / 1000)) +
+          " Thousand"
         );
+
         num %= 1000;
       }
 
@@ -169,33 +196,54 @@
 
     function convertNumberToWords() {
 
-      const inputVal = document.getElementById("numInput").value;
-      const outputField = document.getElementById("wordsOutput");
+      const inputVal =
+        document.getElementById("numInput").value;
 
-      if (inputVal === "") {
+      const outputField =
+        document.getElementById("wordsOutput");
+
+      if (inputVal.trim() === "") {
         outputField.value = "";
+        outputField.classList.remove("error");
         return;
       }
 
       const num = Number(inputVal);
 
-      if (!Number.isInteger(num) || num < 0 || num > 999999999) {
-        outputField.value = "Enter a whole number from 0 to 999,999,999";
+      if (
+        !Number.isSafeInteger(num) ||
+        num < 0 ||
+        num > 999999999
+      ) {
+        outputField.value =
+          "Enter a whole number from 0 to 999,999,999.";
+
+        outputField.classList.add("error");
         return;
       }
+
+      outputField.classList.remove("error");
 
       outputField.value = numberToWords(num);
     }
 
+    document
+      .getElementById("numInput")
+      .addEventListener("input", convertNumberToWords);
+
   </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("App ready!"))
-      .catch(error => console.log("Service Worker Error:", error));
-  });
-}
-</script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("NTW is ready!"))
+          .catch(error =>
+            console.log("Service Worker error:", error)
+          );
+      });
+    }
+  </script>
+
 </body>
 </html>
