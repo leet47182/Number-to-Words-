@@ -1,4 +1,5 @@
-const CACHE_NAME = "trevor-number-words-v1";
+
+const CACHE_NAME = "trevor-number-words-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -10,11 +11,50 @@ self.addEventListener("install", event => {
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(FILES_TO_CACHE))
   );
+
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    )
+  );
+
+  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
-  );
+  if (event.request.method !== "GET") return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put("./index.html", copy);
+          });
+
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match("./index.html")
+          ) || await caches.match("./");
+        })
+    );
+  } else {
+    event.respondWith(
+      caches.open(CACHE_NAME)
+        .then(cache => cache.match(event.request))
+        .then(cached => cached || fetch(event.request))
+    );
+  }
 });
